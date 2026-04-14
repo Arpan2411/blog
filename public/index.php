@@ -16,7 +16,9 @@ require BASE_PATH . '/app/Core/Router.php';
 $router = new Router();
 
 // 4. Define our basic routes (URL -> Controller Action)
-$router->get('/', 'HomeController@index');
+// $router->get('/', 'HomeController@index');
+// for temp purpose I am using / as article route
+$router->get('/', 'ArticleController@index');
 $router->get('/about', 'AboutController@index');
 $router->get('/articles', 'ArticleController@index');
 $router->get('/article/create', 'ArticleController@create');
@@ -35,6 +37,9 @@ $router->post('/register/store', 'AuthController@storeUser');
 $router->get('/login', 'AuthController@login');
 $router->post('/login/authenticate', 'AuthController@authenticate');
 $router->get('/logout', 'AuthController@logout');
+$router->post('/comment/store', 'CommentController@store');
+$router->post('/upvote/toggle', 'UpvoteController@toggle');
+
 
 $router->get('/article/{slug}', 'ArticleController@show');
 

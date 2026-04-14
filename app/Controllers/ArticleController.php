@@ -4,6 +4,7 @@
 // We must require the Base Controller so we can inherit its view() method
 require_once BASE_PATH . '/app/Core/Controller.php';
 require_once BASE_PATH . '/app/Models/ArticleModel.php';
+require_once BASE_PATH . '/app/Models/UpvoteModel.php';
 
 class ArticleController extends Controller {
 
@@ -36,9 +37,30 @@ class ArticleController extends Controller {
             die("<h1>404 - Article Not Found</h1>");
         }
 
+        require_once BASE_PATH . '/app/Models/CommentModel.php'; 
+        
+        $commentModel = new CommentModel();
+        $comments = $commentModel->getByPostId($article['id']);
+
+        $upvoteModel = new UpvoteModel();
+        $upvoteCount = $upvoteModel->getCount($article['id']);
+        
+        $hasUpvoted = false;
+        if (isset($_SESSION['user_id'])) {
+            $hasUpvoted = $upvoteModel->hasUpvoted($_SESSION['user_id'], $article['id']);
+        }
+
+        // Pass BOTH the article data AND the comments array to the view
+        $data = [
+            'article' => $article,
+            'comments' => $comments,
+            'upvoteCount' => $upvoteCount,
+            'hasUpvoted' => $hasUpvoted
+        ];
+
         // Pass the data array to the view
         // This looks for a file at app/Views/articles/show.php
-        $this->view('articles/show', $article);
+        $this->view('articles/show', $data);
     }
 
     public function create() {
